@@ -3,3 +3,8 @@ version: 0.1.0
 
 environment:
   sdk: '^3.4.0'
+
+dev_dependencies:
+  custom_lint: ^0.7.6
+  pyramid_lint: ^2.2.0
+  very_good_analysis: ^9.0.0
