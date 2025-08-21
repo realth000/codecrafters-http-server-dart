@@ -24,21 +24,30 @@ Future<int> main(List<String> args) async {
         : notFoundResponse;
   }
 
+  FutureOr<MyHttpResponse> onPostFile(MyHttpRequest request) async {
+    final filePath = request.path.split('/files/').last;
+    final file = File('$filesDirectory/$filePath');
+    await file.writeAsBytes(request.body);
+
+    return const MyHttpResponse(status: HttpStatusCreated());
+  }
+
   final server = MyHttpServer(
     addr: '0.0.0.0',
     port: 4221,
     handlers: {
-      const PathText('/'): (_) {
+      const PathText(Method.get, '/'): (_) {
         print('[cli]: match "/" ');
         return emptyResponse;
       },
-      PathRegex(RegExp('/echo/.+')): (req) {
+      PathRegex(Method.get, RegExp('/echo/.+')): (req) {
         print('[cli]: match "/echo"');
         return MyHttpResponse(status: const HttpStatusOk(), body: ResponseText(req.path.split('/').last));
       },
-      const PathText('/user-agent'): (req) =>
+      const PathText(Method.get, '/user-agent'): (req) =>
           MyHttpResponse(status: const HttpStatusOk(), body: ResponseText(req.userAgent)),
-      PathRegex(RegExp('/files/.+')): onGetFile,
+      PathRegex(Method.get, RegExp('/files/.+')): onGetFile,
+      PathRegex(Method.post, RegExp('/files/.+')): onPostFile,
     },
   );
   await server.start();

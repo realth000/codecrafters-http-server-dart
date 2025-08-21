@@ -1,7 +1,12 @@
+import 'package:my_http_server/src/request.dart';
+
 /// All types of route paths.
 sealed class PathPattern {
   /// Constructor.
-  const PathPattern();
+  const PathPattern(this.method);
+
+  /// The http method.
+  final Method method;
 
   /// Check if match the route.
   // Implement it.
@@ -12,7 +17,7 @@ sealed class PathPattern {
 /// Plain text path.
 final class PathText extends PathPattern {
   /// Constructor.
-  const PathText(this.path);
+  const PathText(super.method, this.path);
 
   /// The route to match.
   final String path;
@@ -24,7 +29,7 @@ final class PathText extends PathPattern {
 /// Use regex to match the route.
 final class PathRegex extends PathPattern {
   /// Constructor.
-  const PathRegex(this.re);
+  const PathRegex(super.method, this.re);
 
   /// Regex to match the route.
   final RegExp re;

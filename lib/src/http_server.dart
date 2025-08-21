@@ -41,7 +41,7 @@ final class MyHttpServer {
     final req = await MyHttpRequest.parse(data);
     print('onRequest: $req');
     for (final entry in handlers.entries) {
-      if (entry.key.matchRoute(req.path)) {
+      if (req.method == entry.key.method && entry.key.matchRoute(req.path)) {
         return entry.value.call(req);
       }
     }

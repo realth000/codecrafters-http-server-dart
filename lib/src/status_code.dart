@@ -18,6 +18,12 @@ final class HttpStatusOk extends MyHttpStatus {
   const HttpStatusOk() : super(200, 'OK');
 }
 
+/// Http status 201, Created
+final class HttpStatusCreated extends MyHttpStatus {
+  /// Constructor.
+  const HttpStatusCreated() : super(201, 'Created');
+}
+
 /// Http status 404, Not Found
 final class HttpStatusNotFound extends MyHttpStatus {
   /// Constructor.

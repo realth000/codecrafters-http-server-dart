@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:my_http_server/src/constants.dart';
@@ -88,6 +87,7 @@ final class MyHttpRequest {
     required this.host,
     required this.userAgent,
     required this.accept,
+    required this.body,
   });
 
   /// Http method.
@@ -110,6 +110,9 @@ final class MyHttpRequest {
   /// Media types the client can accept
   final String accept;
 
+  /// The body bytes.
+  final Uint8List body;
+
   /// Parse raw data into http request `MyHttpRequest`.
   static Future<MyHttpRequest> parse(Uint8List data) async {
     final s = data.iterator;
@@ -126,6 +129,9 @@ final class MyHttpRequest {
     // Parse headers.
     while (s.moveNext()) {
       // Till we get '\r\n' where the header ends.
+      if (s.current == CodeUnit.cr) {
+        break;
+      }
       final keySb = StringBuffer();
       await s.takeWhile((e) => e != CodeUnit.colon).forEach(keySb.writeCharCode);
       final key = keySb.toString().trim();
@@ -140,6 +146,13 @@ final class MyHttpRequest {
           host = value;
       }
     }
+    // Pass the lf.
+    s.moveNext();
+
+    final body = <int>[];
+    while (s.moveNext()) {
+      body.add(s.current);
+    }
 
     return MyHttpRequest._(
       method: Method.fromString(method),
@@ -148,6 +161,7 @@ final class MyHttpRequest {
       host: host ?? '',
       userAgent: userAgent ?? '',
       accept: accept ?? '',
+      body: Uint8List.fromList(body),
     );
   }
 
