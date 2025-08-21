@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:my_http_server/src/path_pattern.dart';
 import 'package:my_http_server/src/request.dart';
 import 'package:my_http_server/src/response.dart';
 import 'package:my_http_server/src/status_code.dart';
@@ -13,7 +14,7 @@ const emptyResponse = MyHttpResponse(status: HttpStatusOk());
 const notFoundResponse = MyHttpResponse(status: HttpStatusNotFound());
 
 /// The response handler for a route.
-typedef RouteHandler = FutureOr<MyHttpResponse> Function(Uint8List header);
+typedef RouteHandler = FutureOr<MyHttpResponse> Function(MyHttpRequest request);
 
 /// The http server class.
 final class MyHttpServer {
@@ -31,16 +32,22 @@ final class MyHttpServer {
   final int port;
 
   /// All handlers.
-  final Map<String, RouteHandler> handlers;
+  final Map<PathPattern, RouteHandler> handlers;
 
   Future<MyHttpResponse> _onRequest(Uint8List data) async {
     // 1. Construct MyHttpRequest.
     // 2. Find the handler.
     // 3. Return the given response.
     final req = await MyHttpRequest.parse(data);
-    final resp =
-        await handlers[req.path]?.call(Uint8List(0)) ?? notFoundResponse;
-    return resp;
+    print('onRequest: $req');
+    for (final entry in handlers.entries) {
+      if (entry.key.matchRoute(req.path)) {
+        final resp = entry.value.call(req);
+        print('response: $resp');
+        return resp;
+      }
+    }
+    return notFoundResponse;
   }
 
   /// Start listening requests.

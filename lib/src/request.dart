@@ -131,4 +131,16 @@ final class MyHttpRequest {
       accept: accept,
     );
   }
+
+  @override
+  String toString() => '''
+    Request {
+      method: $method
+      path: $path
+      httpVersion: $httpVersion
+      host: $host
+      userAgent: $userAgent
+      accept: $accept
+    }
+    ''';
 }

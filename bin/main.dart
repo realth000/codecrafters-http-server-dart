@@ -1,10 +1,20 @@
 import 'package:my_http_server/http_server.dart';
+import 'package:my_http_server/src/response.dart';
 
 void main() async {
   final server = MyHttpServer(
     addr: '0.0.0.0',
     port: 4221,
-    handlers: {'/': (_) => emptyResponse},
+    handlers: {
+      const PathText('/'): (_) {
+        print('[cli]: match "/" ');
+        return emptyResponse;
+      },
+      PathRegex(RegExp('/echo/.+')): (req) {
+        print('[cli]: match "/echo"');
+        return MyHttpResponse(status: const HttpStatusOk(), body: ResponseText(req.path.split('/').last));
+      },
+    },
   );
   await server.start();
 }
