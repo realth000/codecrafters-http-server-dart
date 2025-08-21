@@ -14,6 +14,8 @@ void main() async {
         print('[cli]: match "/echo"');
         return MyHttpResponse(status: const HttpStatusOk(), body: ResponseText(req.path.split('/').last));
       },
+      const PathText('/user-agent'): (req) =>
+          MyHttpResponse(status: const HttpStatusOk(), body: ResponseText(req.userAgent)),
     },
   );
   await server.start();

@@ -17,4 +17,7 @@ abstract class CodeUnit {
 
   /// The code unit of '\n'.
   static const lf = 10;
+
+  /// The code unit of ':'.
+  static const colon = 58;
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:my_http_server/src/constants.dart';
@@ -24,8 +25,6 @@ extension _IterateRequest on Iterator<int> {
     final s = await readWhilePaired(
       (prev, curr) => prev != CodeUnit.cr || curr != CodeUnit.lf,
     );
-    moveNext();
-    moveNext();
     return s;
   }
 
@@ -118,17 +117,40 @@ final class MyHttpRequest {
     final method = await s.readTillSpace();
     final path = await s.readTillSpace();
     final httpVersion = await s.readTillNewLine();
-    final host = await s.readTillNewLine();
-    final userAgent = await s.readTillNewLine();
-    final accept = await s.readTillNewLine();
 
+    String? userAgent;
+    String? accept;
+    String? host;
+    // Dart iterator sucks. Perhaps use StringScanner is better but I do not
+    // want to introduce external dependency.
+    // Parse headers.
+    while (s.moveNext()) {
+      // Till we get '\r\n' where the header ends.
+      final keySb = StringBuffer();
+      await s.takeWhile((e) => e != CodeUnit.colon).forEach(keySb.writeCharCode);
+      final key = keySb.toString().trim();
+      final value = (await s.readTillNewLine()).trim();
+
+      print('>>> key=$key, value=$value');
+
+      switch (key.toLowerCase()) {
+        case 'ser-agent':
+          userAgent = value;
+        case 'ccept':
+          accept = value;
+        case 'ost':
+          host = value;
+      }
+    }
+
+    print('>>> userAgenth: ${utf8.encode(userAgent ?? "<null>")}');
     return MyHttpRequest._(
       method: Method.fromString(method),
       path: path,
       httpVersion: httpVersion,
-      host: host,
-      userAgent: userAgent,
-      accept: accept,
+      host: host ?? '',
+      userAgent: userAgent ?? '',
+      accept: accept ?? '',
     );
   }
 
