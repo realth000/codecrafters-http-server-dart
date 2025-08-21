@@ -42,9 +42,7 @@ final class MyHttpServer {
     print('onRequest: $req');
     for (final entry in handlers.entries) {
       if (entry.key.matchRoute(req.path)) {
-        final resp = entry.value.call(req);
-        print('response: $resp');
-        return resp;
+        return entry.value.call(req);
       }
     }
     return notFoundResponse;

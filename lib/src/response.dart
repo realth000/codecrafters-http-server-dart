@@ -38,6 +38,21 @@ final class ResponseText extends ResponseBody {
   int get contentLength => data.length;
 }
 
+/// Bytes, or call it octect-stream.
+final class ResponseBytes extends ResponseBody {
+  /// Constructor.
+  const ResponseBytes(this.data) : super(contentType: 'application/octet-stream');
+
+  /// Body, in bytes.
+  final Uint8List data;
+
+  @override
+  Uint8List get body => data;
+
+  @override
+  int get contentLength => data.length;
+}
+
 /// Http response instance class.
 final class MyHttpResponse {
   /// Constructor.

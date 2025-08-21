@@ -131,8 +131,6 @@ final class MyHttpRequest {
       final key = keySb.toString().trim();
       final value = (await s.readTillNewLine()).trim();
 
-      print('>>> key=$key, value=$value');
-
       switch (key.toLowerCase()) {
         case 'ser-agent':
           userAgent = value;
@@ -143,7 +141,6 @@ final class MyHttpRequest {
       }
     }
 
-    print('>>> userAgenth: ${utf8.encode(userAgent ?? "<null>")}');
     return MyHttpRequest._(
       method: Method.fromString(method),
       path: path,
