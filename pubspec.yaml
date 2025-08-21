@@ -7,3 +7,4 @@ environment:
 dev_dependencies:
   custom_lint: ^0.6.4
   pyramid_lint: ^2.0.0
+  very_good_analysis: ^6.0.0

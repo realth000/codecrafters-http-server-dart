@@ -1,0 +1,134 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:my_http_server/src/constants.dart';
+
+extension _IterateRequest on Iterator<int> {
+  Stream<int> takeWhile(bool Function(int ele) pred) async* {
+    while (moveNext()) {
+      if (pred.call(current)) {
+        yield current;
+      } else {
+        break;
+      }
+    }
+  }
+
+  /// Read from the stream till next ' ' character then returns all data
+  /// have read.
+  Future<String> readTillSpace() async => readWhile((e) => e != CodeUnit.space);
+
+  /// Read from the stream till next ' ' character then returns all data
+  /// have read.
+  Future<String> readTillNewLine() async {
+    final s = await readWhilePaired(
+      (prev, curr) => prev != CodeUnit.cr || curr != CodeUnit.lf,
+    );
+    moveNext();
+    moveNext();
+    return s;
+  }
+
+  /// Read from the stream till `pred` returns false then returns all data
+  /// have read.
+  ///
+  /// In `pred`, `prev` is the last character and `curr` is the current character.
+  Future<String> readWhilePaired(
+    bool Function(int? prev, int curr) pred,
+  ) async {
+    int? prev;
+    int? lastCh;
+    final sb = StringBuffer();
+    await for (final x in takeWhile((e) {
+      final goNext = pred(prev, e);
+      if (goNext) {
+        prev = e;
+      }
+      return goNext;
+    })) {
+      if (lastCh != null) {
+        sb.writeCharCode(lastCh);
+      }
+      lastCh = x;
+    }
+    return sb.toString();
+  }
+
+  /// Read from the stream till `pred` returns false then returns all data
+  /// have read.
+  Future<String> readWhile(bool Function(int charCode) pred) async {
+    final sb = StringBuffer();
+    await for (final x in takeWhile(pred)) {
+      sb.writeCharCode(x);
+    }
+    return sb.toString();
+  }
+}
+
+/// Http method.
+enum Method {
+  /// Get
+  get,
+
+  /// Post
+  post;
+
+  factory Method.fromString(String s) => switch (s.toLowerCase()) {
+        'get' => Method.get,
+        'post' => Method.post,
+        final String v => throw Exception('invalid method $v'),
+      };
+}
+
+/// The parsed http request.
+final class MyHttpRequest {
+  const MyHttpRequest._({
+    required this.method,
+    required this.path,
+    required this.httpVersion,
+    required this.host,
+    required this.userAgent,
+    required this.accept,
+  });
+
+  /// Http method.
+  final Method method;
+
+  /// Path in the url.
+  final String path;
+
+  /// Http version.
+  ///
+  /// In the challenge, is http 1.1, but we still parse it.
+  final String httpVersion;
+
+  /// Specifies server host.
+  final String host;
+
+  /// The user agent used by client.
+  final String userAgent;
+
+  /// Media types the client can accept
+  final String accept;
+
+  /// Parse raw data into http request `MyHttpRequest`.
+  static Future<MyHttpRequest> parse(Uint8List data) async {
+    final s = data.iterator;
+
+    final method = await s.readTillSpace();
+    final path = await s.readTillSpace();
+    final httpVersion = await s.readTillNewLine();
+    final host = await s.readTillNewLine();
+    final userAgent = await s.readTillNewLine();
+    final accept = await s.readTillNewLine();
+
+    return MyHttpRequest._(
+      method: Method.fromString(method),
+      path: path,
+      httpVersion: httpVersion,
+      host: host,
+      userAgent: userAgent,
+      accept: accept,
+    );
+  }
+}
