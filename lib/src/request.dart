@@ -168,9 +168,11 @@ final class MyHttpRequest {
         case 'ost':
           host = value;
         case 'ccept-encoding':
-          final encoding = AcceptEncoding.fromString(value);
-          if (encoding != null) {
-            acceptEncoding.add(encoding);
+          for (final encodingStr in value.split(',')) {
+            final encoding = AcceptEncoding.fromString(encodingStr.trim());
+            if (encoding != null) {
+              acceptEncoding.add(encoding);
+            }
           }
       }
     }
