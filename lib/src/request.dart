@@ -106,6 +106,7 @@ final class MyHttpRequest {
     required this.userAgent,
     required this.accept,
     required this.acceptEncoding,
+    required this.connection,
     required this.body,
   });
 
@@ -132,6 +133,9 @@ final class MyHttpRequest {
   /// Encoding requested by client side.
   final List<AcceptEncoding> acceptEncoding;
 
+  /// The connection field in header.
+  final String? connection;
+
   /// The body bytes.
   final Uint8List body;
 
@@ -146,6 +150,7 @@ final class MyHttpRequest {
     String? userAgent;
     String? accept;
     String? host;
+    String? connection;
     final acceptEncoding = <AcceptEncoding>[];
     // Dart iterator sucks. Perhaps use StringScanner is better but I do not
     // want to introduce external dependency.
@@ -174,6 +179,9 @@ final class MyHttpRequest {
               acceptEncoding.add(encoding);
             }
           }
+
+        case 'onnection':
+          connection = value;
       }
     }
     // Pass the lf.
@@ -192,6 +200,7 @@ final class MyHttpRequest {
       userAgent: userAgent ?? '',
       accept: accept ?? '',
       acceptEncoding: acceptEncoding,
+      connection: connection,
       body: Uint8List.fromList(body),
     );
   }

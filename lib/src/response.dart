@@ -9,7 +9,7 @@ import 'package:my_http_server/src/status_code.dart';
 /// All types of supported content types in response.
 sealed class ResponseBody {
   /// Constructor.
-  const ResponseBody({required this.contentType, required this.encoding});
+  const ResponseBody({required this.contentType, required this.encoding, this.header = const {}});
 
   /// The Content-Type field in response.
   final String contentType;
@@ -19,6 +19,9 @@ sealed class ResponseBody {
 
   /// Encoding when response.
   final AcceptEncoding? encoding;
+
+  /// Optional headers.
+  final Map<String, String> header;
 
   /// Get the body after encoded by `encoding`.
   Uint8List get encodedBody => switch (encoding) {
@@ -32,7 +35,7 @@ final class ResponseText extends ResponseBody {
   // Not const at all.
   // ignore: prefer_const_constructor_declarations
   /// Constructor.
-  ResponseText(String text, {super.encoding}) : super(contentType: 'text/plain') {
+  ResponseText(String text, {super.encoding, super.header}) : super(contentType: 'text/plain') {
     data = utf8.encode(text);
   }
 
@@ -46,7 +49,7 @@ final class ResponseText extends ResponseBody {
 /// Bytes, or call it octect-stream.
 final class ResponseBytes extends ResponseBody {
   /// Constructor.
-  const ResponseBytes(this.data, {super.encoding}) : super(contentType: 'application/octet-stream');
+  const ResponseBytes(this.data, {super.encoding, super.header}) : super(contentType: 'application/octet-stream');
 
   /// Body, in bytes.
   final Uint8List data;
@@ -87,6 +90,10 @@ final class MyHttpResponse {
         );
       }
 
+      for (final entry in body!.header.entries) {
+        data.addAll(enc.convert('${entry.key}: ${entry.value} ${Keys.lineBreak}'));
+      }
+
       if (body?.encoding != null) {
         data.addAll(enc.convert('Content-Encoding: ${body?.encoding!.value}${Keys.lineBreak}'));
       }
@@ -94,7 +101,7 @@ final class MyHttpResponse {
     data.addAll(enc.convert(Keys.lineBreak));
 
     /* Body */
-    if (body != null) {
+    if (body != null && body!.body.isNotEmpty) {
       data.addAll(body!.encodedBody);
     }
 
