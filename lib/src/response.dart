@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:my_http_server/src/constants.dart';
@@ -13,14 +14,17 @@ sealed class ResponseBody {
   /// The Content-Type field in response.
   final String contentType;
 
-  /// The Content-Length field in response.
-  int get contentLength;
-
   /// Body data.
   Uint8List get body;
 
   /// Encoding when response.
   final AcceptEncoding? encoding;
+
+  /// Get the body after encoded by `encoding`.
+  Uint8List get encodedBody => switch (encoding) {
+        AcceptEncoding.gzip => Uint8List.fromList(GZipCodec().encode(body)),
+        null => body,
+      };
 }
 
 /// Plain text.
@@ -37,9 +41,6 @@ final class ResponseText extends ResponseBody {
 
   @override
   Uint8List get body => data;
-
-  @override
-  int get contentLength => data.length;
 }
 
 /// Bytes, or call it octect-stream.
@@ -52,9 +53,6 @@ final class ResponseBytes extends ResponseBody {
 
   @override
   Uint8List get body => data;
-
-  @override
-  int get contentLength => data.length;
 }
 
 /// Http response instance class.
@@ -67,6 +65,41 @@ final class MyHttpResponse {
 
   /// The body in response.
   final ResponseBody? body;
+
+  /// Get the payload data.
+  Uint8List payload() {
+    const enc = Utf8Encoder();
+    final data = <int>[
+      /* Status line */
+      ...enc.convert('${Keys.httpVersion} '
+          '$status'
+          '${Keys.lineBreak}'),
+    ];
+
+    final payload = body?.encodedBody ?? body?.body;
+
+    /* Headers */
+    if (body != null) {
+      data.addAll(enc.convert('Content-Type: ${body!.contentType}${Keys.lineBreak}'));
+      if (payload != null) {
+        data.addAll(
+          enc.convert('Content-Length: ${payload.length} ${Keys.lineBreak}'),
+        );
+      }
+
+      if (body?.encoding != null) {
+        data.addAll(enc.convert('Content-Encoding: ${body?.encoding!.value}${Keys.lineBreak}'));
+      }
+    }
+    data.addAll(enc.convert(Keys.lineBreak));
+
+    /* Body */
+    if (body != null) {
+      data.addAll(body!.encodedBody);
+    }
+
+    return Uint8List.fromList(data);
+  }
 
   @override
   String toString() {
@@ -83,7 +116,7 @@ final class MyHttpResponse {
       sb
         ..write('Content-Type: ${body!.contentType}')
         ..write(Keys.lineBreak)
-        ..write('Content-Length: ${body!.contentLength}')
+        ..write('Content-Length: ${body!.body.length}')
         ..write(Keys.lineBreak);
 
       if (body?.encoding != null) {

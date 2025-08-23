@@ -54,7 +54,7 @@ final class MyHttpServer {
     await for (final clientSocket in serverSocket) {
       clientSocket.listen((req) async {
         final resp = await _onRequest(req);
-        clientSocket.write(resp.toString());
+        clientSocket.add(resp.payload());
         await clientSocket.close();
       });
     }
