@@ -63,6 +63,24 @@ extension _IterateRequest on Iterator<int> {
   }
 }
 
+/// All supported accept encoding.
+enum AcceptEncoding {
+  /// Gzip.
+  gzip('gzip');
+
+  /// Constructor.
+  const AcceptEncoding(this.value);
+
+  /// Encoding name.
+  final String value;
+
+  /// Convert String to `AcceptEncoding`.
+  static AcceptEncoding? fromString(String s) => switch (s.toLowerCase()) {
+        'gzip' => AcceptEncoding.gzip,
+        _ => null,
+      };
+}
+
 /// Http method.
 enum Method {
   /// Get
@@ -87,6 +105,7 @@ final class MyHttpRequest {
     required this.host,
     required this.userAgent,
     required this.accept,
+    required this.acceptEncoding,
     required this.body,
   });
 
@@ -110,6 +129,9 @@ final class MyHttpRequest {
   /// Media types the client can accept
   final String accept;
 
+  /// Encoding requested by client side.
+  final List<AcceptEncoding> acceptEncoding;
+
   /// The body bytes.
   final Uint8List body;
 
@@ -124,6 +146,7 @@ final class MyHttpRequest {
     String? userAgent;
     String? accept;
     String? host;
+    final acceptEncoding = <AcceptEncoding>[];
     // Dart iterator sucks. Perhaps use StringScanner is better but I do not
     // want to introduce external dependency.
     // Parse headers.
@@ -144,6 +167,11 @@ final class MyHttpRequest {
           accept = value;
         case 'ost':
           host = value;
+        case 'ccept-encoding':
+          final encoding = AcceptEncoding.fromString(value);
+          if (encoding != null) {
+            acceptEncoding.add(encoding);
+          }
       }
     }
     // Pass the lf.
@@ -161,6 +189,7 @@ final class MyHttpRequest {
       host: host ?? '',
       userAgent: userAgent ?? '',
       accept: accept ?? '',
+      acceptEncoding: acceptEncoding,
       body: Uint8List.fromList(body),
     );
   }
@@ -174,6 +203,7 @@ final class MyHttpRequest {
       host: $host
       userAgent: $userAgent
       accept: $accept
+      acceptEncoding: $acceptEncoding
     }
     ''';
 }

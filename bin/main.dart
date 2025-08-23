@@ -42,7 +42,13 @@ Future<int> main(List<String> args) async {
       },
       PathRegex(Method.get, RegExp('/echo/.+')): (req) {
         print('[cli]: match "/echo"');
-        return MyHttpResponse(status: const HttpStatusOk(), body: ResponseText(req.path.split('/').last));
+        return MyHttpResponse(
+          status: const HttpStatusOk(),
+          body: ResponseText(
+            req.path.split('/').last,
+            encoding: req.acceptEncoding.firstOrNull,
+          ),
+        );
       },
       const PathText(Method.get, '/user-agent'): (req) =>
           MyHttpResponse(status: const HttpStatusOk(), body: ResponseText(req.userAgent)),
